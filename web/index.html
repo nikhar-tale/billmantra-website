@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="BillMantra - Smart Billing for India">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="BillMantra">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png" />
+
+  <title>BillMantra</title>
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    body {
+      background-color: #f0f0f0;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    #loading-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background-color: #ffffff;
+      z-index: 9999;
+      transition: opacity 0.5s ease-out;
+    }
+
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #3498db;
+      /* Blue color */
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+    }
+
+    .loading-text {
+      margin-top: 20px;
+      font-family: sans-serif;
+      color: #555;
+      font-weight: bold;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="loading-container">
+    <div class="spinner"></div>
+    <p class="loading-text">Loading BillMantra...</p>
+  </div>
+
+  <script>
+    // Watch the body for changes. When Flutter adds the 'flutter-view' or 'canvas', we hide the loader.
+    const observer = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        // Check if Flutter has added nodes to the body
+        if (document.body.querySelector('flutter-view') || document.body.querySelector('canvas')) {
+          const loader = document.getElementById('loading-container');
+          if (loader) {
+            loader.style.opacity = '0'; // Fade out
+            setTimeout(() => loader.remove(), 500); // Remove from DOM after fade
+            observer.disconnect(); // Stop watching
+          }
+        }
+      });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  </script>
+  <script>
+    // 1. Define configuration
+    window._flutter = {
+      loader: {
+        didCreateEngineInitializer: async (engineInitializer) => {
+          // 2. Force HTML renderer here
+          const appRunner = await engineInitializer.initializeEngine({
+            renderer: "html"
+          });
+          await appRunner.runApp();
+        }
+      }
+    };
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+
+</html>
